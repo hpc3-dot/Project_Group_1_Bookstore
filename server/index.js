@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import booksRouter from './routes/books.js';
+import booksRouter, { createReviewHandler } from './routes/books.js';
 import authorsRouter from './routes/authors.js';
 import genresRouter from './routes/genres.js';
 import { errorHandler } from './middleware/errors.js';
@@ -24,6 +24,9 @@ app.get('/health', (req, res) => {
 app.use('/books', booksRouter);
 app.use('/authors', authorsRouter);
 app.use('/genres', genresRouter);
+
+// added compatibility route 4 the existing review form in BookDetails.jsx
+app.post('/createReview', createReviewHandler);
 
 app.use((req, res) => {
   res.status(404).json({
