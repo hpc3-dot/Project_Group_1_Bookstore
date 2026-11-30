@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StarRating from "./StarRating";
 
 function Details({ setPage, selectedBook }) {
@@ -7,9 +7,10 @@ function Details({ setPage, selectedBook }) {
     const [message, setMessage] = useState('');
     const [error, setError] =   useState('');
     const [rating, setRating] = useState(0);
-    const [title, setTitle] = useState("");
+    const [name, setName] = useState("");
     const [body, setBody] = useState("");
-    
+    const [reviews, setReviews] = useState([]);
+
     function displayReviewForm (){
         if(displayForm){
             setDisplayForm(false);
@@ -17,28 +18,20 @@ function Details({ setPage, selectedBook }) {
             setDisplayForm(true);
         }
     }
-    async function handleSubmit(e) {
-        setError('');
-        setMessage('');
-        
-
+    async function handleSubmit() {
+    setError('');
+    setMessage('');
         try {
-            const response = await fetch('/createReview', {
+            const response = await fetch(`/api/books/${selectedBook.book_id}/reviews`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 credentials: 'include',
                 body: JSON.stringify({
-                    book_id: selectedBook.book_id,
-                    book_title: selectedBook.title,
-                    book_author: selectedBook.author,
-                    book_isbn: selectedBook.isbn,
-                    book_year: selectedBook.year,
-                    title,
-                    body,
+                    reviewer_name: name,
+                    review_text: body,
                     rating
-
                 })
             });
 
@@ -51,18 +44,41 @@ function Details({ setPage, selectedBook }) {
 
             setMessage('Review created successfully!');
 
-            setTitle('');
+            setName('');
             setBody('');
-
+            setRating(0);
+            await fetchReviews();
+            setDisplayForm(false);
         } catch (error) {
-            console.error('Posting error:', error);
+            console.error(error);
             setError('Unable to connect to the server');
-        } 
-    }
+        }
+}
+    useEffect (()=> {
+        
+        if (selectedBook?.book_id) {
+            fetchReviews();
+        }
+        
 
+    },[selectedBook?.book_id]);
+    
+async function fetchReviews() {
+            try {
+                console.log('im trying to fetch');
+                const response = await fetch(`/api/books/${selectedBook.book_id}/reviews`);
+                const data = await response.json();
+                setReviews(data.reviews);
+                console.log(data.reviews);
+            } catch(err){
+                setError('Error Finding review');
+            }    
+        }
     return (
         <>
         <div className="bookDetails">
+            {error && <p className="error">{error}</p>}
+            {message && <p className="success">{message}</p>}
             {selectedBook && (
                 <>
                 <div className="bookContent">
@@ -72,8 +88,7 @@ function Details({ setPage, selectedBook }) {
                         <p><strong>Author:</strong> {selectedBook.author}</p>
                         <p><strong>Description:</strong> {selectedBook.description}</p>
                         <p><strong>Published:</strong> {selectedBook.year}</p> 
-                        <p><strong>Rating:</strong> {selectedBook.rating}</p>
-                        
+                        <p><strong>Rating:</strong></p>{reviews.length > 0 ? (<StarRating rating={reviews.reduce((total, review) => total + Number(review.rating), 0) / reviews.length} />) : (<p>No ratings yet</p>)}
                     </div>
                     <div className="bookDetailsButtons">
                         <a href="#" className="navStyle" onClick={() => setPage('home')}>Back to Home</a>
@@ -84,21 +99,42 @@ function Details({ setPage, selectedBook }) {
         </div>
         {displayForm ? (
             <div className="ratingForm">
-                <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required/>
+                <input type="text" placeholder="Your name?" value={name} onChange={(e) => setName(e.target.value)} required/>
                 <textarea placeholder="What is your review?" value={body} onChange={(e) => setBody(e.target.value)} rows="4"/>
                 <div className="ratingSubmit">
                     <p><strong>Your Rating:</strong></p>
                     <StarRating rating={rating}setRating={setRating} />
-                    <a href="#" className="navStyle" onClick={() => handleSubmit()}>Submit</a>
-                    {error && <p className="error">{error}</p>}
-                    {message && <p className="success">{message}</p>}
+                    <a href="#" className="navStyle" onClick={(e) => {e.preventDefault();handleSubmit()}}>Submit</a>
+                    
                 </div>
             </div>
          
         ) : (
-            <div className="bookDetailsRating">
-            <h2>Reviews:</h2>
+            <>
+            <h2>Reader Reviews</h2>
+            <div className="reviewsSection">
+                
+                {reviews.length > 0 ? (
+                    reviews.map(review => (
+                        <div className="reviewCard" key={review.review_id}>
+                            <div className="reviewHeader">
+                                <h3>{review.reviewer_name}</h3>
+                                <span>
+                                    {new Date(review.review_date).toLocaleDateString()}
+                                </span>
+                            </div>
+
+                            <StarRating rating={review.rating} />
+
+                            <p>{review.review_text}</p>
+                        </div>
+                        
+                    ))
+                ) : (
+                    <p className="noReviews">No reviews yet. Be the first to review!</p>
+                )}
         </div>
+        </>
         )}  
         </>
     )

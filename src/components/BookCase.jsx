@@ -29,6 +29,7 @@ function BookCase({ books =[], setPage, searchValues, sortOrder }) {
                     description={book.description}
                     year={book.year}
                     setPage={setPage}
+                    book_id={book.book_id}
                 />
             ))}
             </div>

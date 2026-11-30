@@ -18,7 +18,6 @@ function App() {
                 const response = await fetch('/api/books');
                 const data = await response.json();
                 setbooks(data.books);
-                console.log(data);
             } catch (err) {
                 setErrorMessage('Failed to fetch books. Please try again later.');
             }
