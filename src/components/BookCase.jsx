@@ -9,8 +9,8 @@ function BookCase({ books =[], setPage, searchValues, sortOrder }) {
         const matchesSearch = book.title.toLowerCase().includes(searchValues.searchText.toLowerCase()) ||book.author.toLowerCase().includes(searchValues.searchText.toLowerCase());
         const matchesGenre = searchValues.genre === '' || book.genres.includes(searchValues.genre);
         const matchesYear = searchValues.year === '' || Number(book.year) === Number(searchValues.year);
-        // const matchesRating =searchValues.rating === '' || Number(book.rating) >= Number(searchValues.rating);
-        return matchesSearch && matchesGenre && matchesYear/*  && matchesRating */;});
+        const matchesRating =searchValues.rating === '' || Number(book.rating) >= Number(searchValues.rating);
+        return matchesSearch && matchesGenre && matchesYear  && matchesRating ;});
         const sortedBooks = [...filteredBooks].sort((a, b) => {
             if (sortOrder === 'newest') {return Number(b.year) - Number(a.year);}
             if (sortOrder === 'oldest') {return Number(a.year) - Number(b.year);} return 0;});

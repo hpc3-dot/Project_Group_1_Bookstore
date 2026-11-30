@@ -55,7 +55,7 @@ function SearchBox({ books =[], searchValues, setSearchValues, setSortOrder }) {
             <div className="ratingSort">
               <p>Sort by Rating:</p>
               <a href="#" className="navStyle" onClick={(e) => {e.preventDefault();setSortOrder('newest')}}>Highest Rating</a>
-              <select>
+              <select value={searchValues.rating}onChange={(e) =>setSearchValues({...searchValues, rating: e.target.value}) }>
                 <option value="">Rating</option>
                 <option value="5">5 Stars</option>
                 <option value="4">4 Stars</option>
